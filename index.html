@@ -55,6 +55,10 @@
     .skeleton-text.title { height: 22px; width: 40%; }
     .skeleton-text.subtitle { height: 14px; width: 25%; }
     .skeleton-text.btn-mock { height: 32px; width: 110px; border-radius: 20px; }
+    
+    /* Tambahan skeleton khusus area chart */
+    .skeleton-chart-box { width: 100%; height: 250px; border-radius: 15px; display: flex; align-items: flex-end; justify-content: space-around; padding: 20px; background: #f8f9fa; border: 1px dashed #e2e8f0; }
+    .skeleton-bar { width: 30px; border-radius: 6px 6px 0 0; }
   </style>
 </head>
 <body>
@@ -84,15 +88,6 @@
       <div class="skeleton skeleton-text btn-mock align-self-end align-self-sm-center"></div>
     </div>
   </div>
-  <div class="skeleton-card shadow-sm">
-    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
-      <div class="w-100">
-        <div class="skeleton skeleton-text title d-block" style="width:48%"></div>
-        <div class="skeleton skeleton-text subtitle"></div>
-      </div>
-      <div class="skeleton skeleton-text btn-mock align-self-end align-self-sm-center"></div>
-    </div>
-  </div>
 </div>
 
 <div class="modal fade" id="detailModal" tabindex="-1">
@@ -113,7 +108,7 @@
               <h5 class="fw-bold mb-3" style="color:var(--dark)">📊 Analisis Pertumbuhan Nilai Keseluruhan</h5>
               <div class="row">
                 <div class="col-lg-6 mb-3 mb-lg-0">
-                  <div style="position: relative; height:250px; width:100%;">
+                  <div id="chartContainer" style="position: relative; height:250px; width:100%;">
                     <canvas id="growthChart"></canvas>
                   </div>
                 </div>
@@ -187,7 +182,6 @@
  
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  // URL API Google Apps Script Anda
   const API_URL = "https://script.google.com/macros/s/AKfycbzvQyIOyNBPnTApGG6RcdvFXJii5q28tRfH9Ty_zsZSJPfVLyQkNAzohG6Op2wZFo5D/exec";
 
   let dataSiswaMaster = [];
@@ -197,7 +191,6 @@
   let growthChartInstance = null;
   const myModal = new bootstrap.Modal(document.getElementById('detailModal'));
 
-  // Memuat data awal dari API eksternal saat halaman dibuka
   window.onload = () => {
     fetch(`${API_URL}?action=getInitialData`)
       .then(response => response.json())
@@ -238,19 +231,39 @@
     document.getElementById('det-nama').innerText = nama;
     document.getElementById('det-nis').innerText = `NIS: ${nis} • Cabang: ${cabang}`;
     
-    // MENAMPILKAN SKELETON DI DALAM MODAL
+    // Hancurkan instance chart lama jika ada agar memori bersih
+    if (growthChartInstance) { 
+      growthChartInstance.destroy(); 
+      growthChartInstance = null;
+    }
+
+    // LOAD SKELETON ANIMATION PADA AREA PERTUMBUHAN GRAFIK KESELURUHAN
+    document.getElementById('chartContainer').innerHTML = `
+      <div class="skeleton-chart-box">
+        <div class="skeleton skeleton-bar" style="height: 40%"></div>
+        <div class="skeleton skeleton-bar" style="height: 65%"></div>
+        <div class="skeleton skeleton-bar" style="height: 55%"></div>
+        <div class="skeleton skeleton-bar" style="height: 85%"></div>
+      </div>
+    `;
+
     document.getElementById('growthRecommendations').innerHTML = `
       <div class="skeleton skeleton-text" style="width: 90%"></div>
       <div class="skeleton skeleton-text" style="width: 75%"></div>
+      <div class="skeleton skeleton-text" style="width: 80%"></div>
     `;
+
     document.getElementById('det-subtes').innerHTML = Array(7).fill().map(() => `
       <div class="subtes-item"><div class="skeleton skeleton-text m-0" style="height:28px; width:100%"></div></div>
     `).join('');
+
     document.getElementById('det-saran').innerHTML = '<div class="skeleton skeleton-text m-0" style="width:60%"></div>';
+    
     document.getElementById('det-pilihan').innerHTML = `
       <div class="col-6"><div class="jurusan-card shadow-sm"><div class="skeleton skeleton-text m-0" style="height:40px; width:100%"></div></div></div>
       <div class="col-6"><div class="jurusan-card shadow-sm"><div class="skeleton skeleton-text m-0" style="height:40px; width:100%"></div></div></div>
     `;
+
     document.getElementById('rasioContent').innerHTML = Array(4).fill().map(() => `
       <div class="py-3 px-2 mb-2 border-bottom d-flex justify-content-between align-items-center">
         <div class="w-70"><div class="skeleton skeleton-text m-0" style="width:180px; height:16px;"></div><br><div class="skeleton skeleton-text m-0" style="width:120px; height:11px; margin-top:5px;"></div></div>
@@ -260,7 +273,7 @@
     
     myModal.show();
 
-    // Memanggil detail siswa menggunakan fetch API dengan query string
+    // Fetching data real
     fetch(`${API_URL}?action=getStudentDetails&nama=${encodeURIComponent(nama)}`)
       .then(response => response.json())
       .then(res => {
@@ -280,6 +293,9 @@
         const select = document.getElementById('selectTO');
         select.innerHTML = currentStudentHistory.map((h, idx) => `<option value="${idx}">${h.toName}</option>`).join('');
         
+        // Kembalikan element <canvas> sebelum render chart baru agar Chart.js bisa mengikat komponennya
+        document.getElementById('chartContainer').innerHTML = '<canvas id="growthChart"></canvas>';
+        
         renderGrowthAnalysis(currentStudentHistory);
         renderAnalisisSesi(0);
       })
@@ -294,8 +310,6 @@
     const dataGrafik = [...history].reverse();
     const labels = dataGrafik.map(h => h.toName);
     const scores = dataGrafik.map(h => parseFloat(h.rerata || 0));
-
-    if (growthChartInstance) { growthChartInstance.destroy(); }
 
     const ctx = document.getElementById('growthChart').getContext('2d');
     growthChartInstance = new Chart(ctx, {
@@ -375,7 +389,6 @@
     });
 
     const rerataTerakhir = scores[scores.length - 1] || 0;
-    
     let zonaAman = [];
     let zonaKejar = []; 
     let zonaBerat = []; 
