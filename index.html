@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap TO Neutron Murangan</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --primary: #d50000; --dark: #1d3557; --bg: #f4f7fa; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: #2d3436; }
+    
+    .header-box { text-align: center; padding: 30px 20px; background: white; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 15px rgba(0,0,0,0.05); }
+    .search-input { border-radius: 12px; border: 1px solid #ddd; padding: 12px 20px; width: 100%; max-width: 500px; }
+    
+    .student-card { background: white; border-radius: 15px; padding: 18px; margin-bottom: 10px; cursor: pointer; border: 1px solid #eee; transition: 0.2s; }
+    .student-card:hover { transform: translateY(-3px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+
+    .modal-content { border-radius: 25px; background: var(--bg); border: none; }
+    .box-white { background: white; border-radius: 20px; padding: 20px; margin-bottom: 15px; border: 1px solid #eee; }
+    
+    .subtes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .subtes-item { padding: 10px; border-radius: 12px; text-align: center; font-size: 12px; border: 1px solid #eee; background: #f8f9fa; }
+    
+    .jurusan-card { background: #fff; border-radius: 12px; padding: 12px; border-left: 4px solid var(--primary); height: 100%; border-top: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee; }
+    
+    .badge-status { padding: 6px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; display: inline-block; }
+    .AMAN { background: #e8f5e9; color: #2e7d32; }
+    .CUKUP { background: #fff8e1; color: #f9a825; }
+    .KURANG { background: #ffebee; color: #c62828; }
+    
+    .tag-priority { background: var(--primary); color: white; padding: 3px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; margin: 2px; display: inline-block; }
+    .rekomendasi-box { border-left: 4px solid #f9a825; background: #fffde7; padding: 15px; border-radius: 8px; margin-bottom: 10px; }
+
+    /* ==========================================
+       CSS SKELETON LOADING ANIMATION (SHIMMER)
+       ========================================== */
+    .skeleton {
+      background: #e2e8f0;
+      background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite linear;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    .skeleton-card { background: white; border-radius: 15px; padding: 18px; margin-bottom: 10px; border: 1px solid #eee; }
+    .skeleton-text { height: 16px; margin-bottom: 8px; width: 100%; }
+    .skeleton-text.title { height: 22px; width: 40%; }
+    .skeleton-text.subtitle { height: 14px; width: 25%; }
+    .skeleton-text.btn-mock { height: 32px; width: 110px; border-radius: 20px; }
+  </style>
+</head>
+<body>
+
+<div class="header-box">
+  <h4 class="fw-800" style="color:var(--primary)">REKAP TO NEUTRON MURANGAN</h4>
+  <p class="text-muted small m-0">Sistem Analisis Nilai & Rasionalisasi Target PTN Terintegrasi</p>
+  <input type="text" class="search-input mt-3" id="searchSiswa" placeholder="Cari Nama Siswa..." onkeyup="filterSiswa()">
+</div>
+
+<div class="container mt-4" id="listSiswa">
+  <div class="skeleton-card shadow-sm">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+      <div class="w-100">
+        <div class="skeleton skeleton-text title d-block"></div>
+        <div class="skeleton skeleton-text subtitle"></div>
+      </div>
+      <div class="skeleton skeleton-text btn-mock align-self-end align-self-sm-center"></div>
+    </div>
+  </div>
+  <div class="skeleton-card shadow-sm">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+      <div class="w-100">
+        <div class="skeleton skeleton-text title d-block" style="width:55%"></div>
+        <div class="skeleton skeleton-text subtitle"></div>
+      </div>
+      <div class="skeleton skeleton-text btn-mock align-self-end align-self-sm-center"></div>
+    </div>
+  </div>
+  <div class="skeleton-card shadow-sm">
+    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+      <div class="w-100">
+        <div class="skeleton skeleton-text title d-block" style="width:48%"></div>
+        <div class="skeleton skeleton-text subtitle"></div>
+      </div>
+      <div class="skeleton skeleton-text btn-mock align-self-end align-self-sm-center"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="detailModal" tabindex="-1">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header bg-white border-0 px-4 pt-4">
+        <div>
+          <h3 class="fw-800 m-0" id="det-nama">Nama Siswa</h3>
+          <p id="det-nis" class="text-muted m-0">NIS • Cabang</p>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-12">
+            <div class="box-white shadow-sm">
+              <h5 class="fw-bold mb-3" style="color:var(--dark)">📊 Analisis Pertumbuhan Nilai Keseluruhan</h5>
+              <div class="row">
+                <div class="col-lg-6 mb-3 mb-lg-0">
+                  <div style="position: relative; height:250px; width:100%;">
+                    <canvas id="growthChart"></canvas>
+                  </div>
+                </div>
+                <div class="col-lg-6">
+                  <div class="p-3 rounded-4 bg-white border h-100" style="max-height: 250px; overflow-y: auto;">
+                    <div class="fw-800 text-dark mb-2" style="font-size:12px">🎯 REKOMENDASI PENINGKATAN STRATEGIS (KONSOLIDASI TO):</div>
+                    <div id="growthRecommendations" class="small"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="box-white shadow-sm d-flex align-items-center justify-content-between gap-3 flex-wrap">
+          <div>
+            <h6 class="fw-bold mb-1">Analisis Berdasarkan Sesi TO:</h6>
+            <p class="text-muted small m-0">Silahkan ganti sesi TO untuk melihat perubahan analisis rasionalisasi.</p>
+          </div>
+          <div style="min-width: 200px;">
+            <select class="form-select fw-bold border-danger text-danger" id="selectTO" onchange="switchSesiTO()"></select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-5">
+            <div class="box-white shadow-sm">
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold m-0" style="color:var(--dark)">Skor & Subtes</h5>
+                <div class="text-end"><span class="small text-muted d-block">RERATA SESI</span><h3 class="fw-800 text-danger m-0" id="det-rerata">0.00</h3></div>
+              </div>
+              <div class="subtes-grid" id="det-subtes"></div>
+              
+              <div class="mt-4 p-3 rounded-4 bg-light border">
+                <div class="fw-800 text-danger mb-2" style="font-size:11px">🚨 MAPEL PRIORITAS EVALUASI SESI INI:</div>
+                <div id="det-saran"></div>
+              </div>
+            </div>
+
+            <div class="box-white shadow-sm">
+              <h5 class="fw-bold mb-3" style="color:var(--dark)">Target Jurusan Utama (Sesi Ini)</h5>
+              <div class="row g-2" id="det-pilihan"></div>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="box-white shadow-sm" style="height: calc(100% - 15px); min-height: 450px;">
+              <h5 class="fw-bold mb-2" style="color:var(--dark)">Simulator Rasionalisasi Kampus PTN</h5>
+              <p class="text-muted small mb-3">Kalkulasi kecocokan program studi berdasarkan performa nilai TO pilihan.</p>
+              
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <select id="filterUniversitas" class="form-select" onchange="filterPTN()">
+                    <option value="">Semua Universitas</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <input type="text" id="searchPTN" class="form-control" placeholder="Cari Kata Kunci Prodi..." onkeyup="filterPTN()">
+                </div>
+              </div>
+
+              <div id="rasioContent" style="max-height: 380px; overflow-y: auto; padding-right: 5px;"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div> 
+ 
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // URL API Google Apps Script Anda
+  const API_URL = "https://script.google.com/macros/s/AKfycbzvQyIOyNBPnTApGG6RcdvFXJii5q28tRfH9Ty_zsZSJPfVLyQkNAzohG6Op2wZFo5D/exec";
+
+  let dataSiswaMaster = [];
+  let currentStudentHistory = [];
+  let masterPTNData = [];
+  let filteredPTNResult = [];
+  let growthChartInstance = null;
+  const myModal = new bootstrap.Modal(document.getElementById('detailModal'));
+
+  // Memuat data awal dari API eksternal saat halaman dibuka
+  window.onload = () => {
+    fetch(`${API_URL}?action=getInitialData`)
+      .then(response => response.json())
+      .then(d => {
+        dataSiswaMaster = d;
+        renderList(d);
+      })
+      .catch(err => {
+        console.error("Gagal memuat data awal:", err);
+        document.getElementById('listSiswa').innerHTML = '<div class="text-center p-5 text-danger">Gagal memuat data dari server. Silakan coba lagi nanti.</div>';
+      });
+  };
+
+  function renderList(arr) {
+    if(arr.length === 0) {
+      document.getElementById('listSiswa').innerHTML = '<div class="text-center p-5 text-muted">Data siswa belum tersedia di sheet TO manapun.</div>';
+      return;
+    }
+    document.getElementById('listSiswa').innerHTML = arr.map(s => `
+      <div class="student-card shadow-sm" onclick="bukaDetailSiswa('${s.nama}', '${s.nis}', '${s.cabang}')">
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+          <div>
+            <b class="d-block text-dark fs-5">${s.nama}</b>
+            <small class="text-muted">NIS: ${s.nis} • ${s.cabang}</small>
+          </div>
+          <span class="btn btn-sm btn-outline-danger px-3 rounded-pill text-nowrap align-self-end align-self-sm-center">Lihat Analisis →</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function filterSiswa() {
+    const key = document.getElementById('searchSiswa').value.toLowerCase();
+    renderList(dataSiswaMaster.filter(s => s.nama.toLowerCase().includes(key)));
+  }
+
+  function bukaDetailSiswa(nama, nis, cabang) {
+    document.getElementById('det-nama').innerText = nama;
+    document.getElementById('det-nis').innerText = `NIS: ${nis} • Cabang: ${cabang}`;
+    
+    // MENAMPILKAN SKELETON DI DALAM MODAL
+    document.getElementById('growthRecommendations').innerHTML = `
+      <div class="skeleton skeleton-text" style="width: 90%"></div>
+      <div class="skeleton skeleton-text" style="width: 75%"></div>
+    `;
+    document.getElementById('det-subtes').innerHTML = Array(7).fill().map(() => `
+      <div class="subtes-item"><div class="skeleton skeleton-text m-0" style="height:28px; width:100%"></div></div>
+    `).join('');
+    document.getElementById('det-saran').innerHTML = '<div class="skeleton skeleton-text m-0" style="width:60%"></div>';
+    document.getElementById('det-pilihan').innerHTML = `
+      <div class="col-6"><div class="jurusan-card shadow-sm"><div class="skeleton skeleton-text m-0" style="height:40px; width:100%"></div></div></div>
+      <div class="col-6"><div class="jurusan-card shadow-sm"><div class="skeleton skeleton-text m-0" style="height:40px; width:100%"></div></div></div>
+    `;
+    document.getElementById('rasioContent').innerHTML = Array(4).fill().map(() => `
+      <div class="py-3 px-2 mb-2 border-bottom d-flex justify-content-between align-items-center">
+        <div class="w-70"><div class="skeleton skeleton-text m-0" style="width:180px; height:16px;"></div><br><div class="skeleton skeleton-text m-0" style="width:120px; height:11px; margin-top:5px;"></div></div>
+        <div><div class="skeleton skeleton-text m-0" style="width:90px; height:24px; border-radius:20px;"></div></div>
+      </div>
+    `).join('');
+    
+    myModal.show();
+
+    // Memanggil detail siswa menggunakan fetch API dengan query string
+    fetch(`${API_URL}?action=getStudentDetails&nama=${encodeURIComponent(nama)}`)
+      .then(response => response.json())
+      .then(res => {
+        currentStudentHistory = res.history;
+        masterPTNData = res.masterPTN;
+
+        if(currentStudentHistory.length === 0) {
+          alert("Siswa ini tidak mengikuti TO manapun.");
+          myModal.hide();
+          return;
+        }
+
+        const listUniv = [...new Set(masterPTNData.map(p => p.univ))].sort();
+        document.getElementById('filterUniversitas').innerHTML = '<option value="">Semua Universitas</option>' + 
+          listUniv.map(u => `<option value="${u}">${u}</option>`).join('');
+
+        const select = document.getElementById('selectTO');
+        select.innerHTML = currentStudentHistory.map((h, idx) => `<option value="${idx}">${h.toName}</option>`).join('');
+        
+        renderGrowthAnalysis(currentStudentHistory);
+        renderAnalisisSesi(0);
+      })
+      .catch(err => {
+        console.error("Gagal memuat detail siswa:", err);
+        alert("Gagal memuat data detail siswa.");
+        myModal.hide();
+      });
+  }
+
+  function renderGrowthAnalysis(history) {
+    const dataGrafik = [...history].reverse();
+    const labels = dataGrafik.map(h => h.toName);
+    const scores = dataGrafik.map(h => parseFloat(h.rerata || 0));
+
+    if (growthChartInstance) { growthChartInstance.destroy(); }
+
+    const ctx = document.getElementById('growthChart').getContext('2d');
+    growthChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Rata-rata Nilai TO',
+          data: scores,
+          borderColor: '#d50000',
+          backgroundColor: 'rgba(213, 0, 0, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.3,
+          pointBackgroundColor: '#1d3557',
+          pointRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { y: { min: 300, max: 1000 } }
+      }
+    });
+
+    const recContainer = document.getElementById('growthRecommendations');
+    let recHtml = '';
+
+    if(scores.length >= 2) {
+      const firstScore = scores[0];
+      const lastScore = scores[scores.length - 1];
+      const deltaTotal = (lastScore - firstScore).toFixed(1);
+      
+      if(deltaTotal > 0) {
+        recHtml += `<div class="alert alert-success p-2 mb-2" style="font-size:11px">📈 <b>Tren Makro Positif:</b> Nilai akumulatif tumbuh <b>+${deltaTotal}</b> poin dari TO awal. Ritme belajar sudah benar!</div>`;
+      } else if(deltaTotal < 0) {
+        recHtml += `<div class="alert alert-danger p-2 mb-2" style="font-size:11px">📉 <b>Tren Makro Menurun:</b> Mengalami reduksi skor sebesar <b>${deltaTotal}</b> poin. Butuh restrukturisasi jam belajar.</div>`;
+      } else {
+        recHtml += `<div class="alert alert-warning p-2 mb-2" style="font-size:11px">📊 <b>Tren Stagnan:</b> Nilai konstan. Perlu variasi materi latihan soal tingkat Higher Order Thinking Skills (HOTS).</div>`;
+      }
+    }
+
+    let subtesAggregator = {};
+    history.forEach(h => {
+      Object.entries(h.subtes).forEach(([mapel, nilai]) => {
+        if(!subtesAggregator[mapel]) subtesAggregator[mapel] = [];
+        subtesAggregator[mapel].push(parseFloat(nilai || 0));
+      });
+    });
+
+    let mapelKritis = [];
+    Object.entries(subtesAggregator).forEach(([mapel, daftarNilai]) => {
+      let rataMapel = daftarNilai.reduce((a,b)=>a+b, 0) / daftarNilai.length;
+      if(rataMapel < 520) {
+        mapelKritis.push({name: mapel, avg: rataMapel.toFixed(1)});
+      }
+    });
+
+    if(mapelKritis.length > 0) {
+      recHtml += `<p class="mb-1 text-dark fw-bold" style="font-size:11px">⚠️ Subtes di bawah ambang batas aman nasional (Rata-rata &lt; 520):</p><div class="mb-2">`;
+      mapelKritis.forEach(m => {
+        recHtml += `<span class="badge bg-secondary me-1 mb-1" style="font-size:10px">${m.name} (${m.avg})</span>`;
+      });
+      recHtml += `</div>`;
+    }
+
+    let uniqueTargets = {};
+    history.forEach(h => {
+      if (h.pilihan && Array.isArray(h.pilihan)) {
+        h.pilihan.forEach(p => {
+          if (p.jur && p.jur !== '-' && p.pg) {
+            uniqueTargets[p.jur] = parseFloat(p.pg);
+          }
+        });
+      }
+    });
+
+    const rerataTerakhir = scores[scores.length - 1] || 0;
+    
+    let zonaAman = [];
+    let zonaKejar = []; 
+    let zonaBerat = []; 
+
+    Object.entries(uniqueTargets).forEach(([jurusan, pg]) => {
+      let gap = rerataTerakhir - pg;
+      if (gap >= 0) {
+        zonaAman.push({ nama: jurusan, gap: gap.toFixed(1) });
+      } else if (gap < 0 && gap >= -50) {
+        zonaKejar.push({ nama: jurusan, gap: Math.abs(gap).toFixed(1), pg: pg });
+      } else {
+        zonaBerat.push({ nama: jurusan, gap: Math.abs(gap).toFixed(1), pg: pg });
+      }
+    });
+
+    recHtml += `<div class="mt-3 border-top pt-2"><b class="d-block text-dark mb-2" style="font-size:11px">📋 REVIEW TARGET PTN AKUMULATIF (LINTAS TO):</b></div>`;
+
+    if (zonaKejar.length > 0) {
+      recHtml += `<p class="text-warning fw-bold m-0 mb-1" style="font-size:11px">🎯 PILIHAN POTENSIAL TEMBUS (Defisit &lt; 50 Poin):</p>`;
+      zonaKejar.forEach(z => {
+        recHtml += `
+          <div class="rekomendasi-box" style="border-left: 4px solid #f9a825; background: #fffde7; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size:11px">
+            <b>${z.nama}</b><br>
+            <span class="text-muted">Butuh sekitar <b>${z.gap}</b> poin tambahan untuk menyamai PG nasional (${z.pg}). Fokus tingkatkan subtes prioritas Anda!</span>
+          </div>`;
+      });
+    }
+
+    if (zonaBerat.length > 0) {
+      recHtml += `<p class="text-danger fw-bold m-0 mb-1" style="font-size:11px">🚨 PILIHAN RISIKO TINGGI (Defisit &gt; 50 Poin):</p>`;
+      zonaBerat.forEach(z => {
+        recHtml += `
+          <div class="rekomendasi-box" style="border-left: 4px solid #d50000; background: #ffebee; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size:11px">
+            <b>${z.nama}</b><br>
+            <span class="text-danger">Gap skor terlalu jauh yaitu <b>-${z.gap}</b> poin dari PG target (${z.pg}). Jika tren TO berikutnya tidak naik tajam, siapkan prodi alternatif sejenis di univ lain pada SNBT.</span>
+          </div>`;
+      });
+    }
+
+    if (zonaAman.length > 0) {
+      recHtml += `<p class="text-success fw-bold m-0 mb-1" style="font-size:11px">✅ PILIHAN SUDAH AMAN (Berdasarkan Nilai Terupdate):</p>`;
+      zonaAman.forEach(z => {
+        recHtml += `
+          <div class="p-2 bg-light border rounded mb-1 text-muted" style="font-size:10px">
+            <b>${z.nama}</b> <span class="badge bg-success ms-1">+${z.gap} Poin</span>
+          </div>`;
+      });
+    }
+
+    if (Object.keys(uniqueTargets).length === 0) {
+      recHtml += `<div class="text-muted italic" style="font-size:11px">Belum ada riwayat pilihan target jurusan yang diinput pada data TO siswa.</div>`;
+    }
+
+    recContainer.innerHTML = recHtml;
+  }
+
+  function switchSesiTO() {
+    const indexSesi = document.getElementById('selectTO').value;
+    renderAnalisisSesi(indexSesi);
+  }
+
+  function renderAnalisisSesi(idx) {
+    const sesi = currentStudentHistory[idx];
+    const rerataSesi = parseFloat(sesi.rerata);
+    document.getElementById('det-rerata').innerText = sesi.rerata;
+
+    document.getElementById('det-subtes').innerHTML = Object.entries(sesi.subtes).map(([k, v]) => `
+      <div class="subtes-item">
+        <span class="d-block text-muted small fw-bold">${k}</span>
+        <b class="fs-5 text-dark">${v || 0}</b>
+      </div>
+    `).join('');
+
+    let subtesArr = Object.entries(sesi.subtes).map(([k, v]) => [k, parseFloat(v || 0)]);
+    let lowMapels = subtesArr.filter(([k, v]) => v < rerataSesi).map(([k]) => k);
+    if (lowMapels.length > 0) {
+      document.getElementById('det-saran').innerHTML = lowMapels.map(m => `<span class="tag-priority">${m}</span>`).join('');
+    } else {
+      document.getElementById('det-saran').innerHTML = '<small class="text-success fw-bold">Semua nilai subtes berada di atas rata-rata sesi ini.</small>';
+    }
+
+    document.getElementById('det-pilihan').innerHTML = sesi.pilihan.map((p, i) => {
+      const gap = (rerataSesi - parseFloat(p.pg)).toFixed(1);
+      const isAman = gap >= 0;
+      return `
+        <div class="col-6">
+          <div class="jurusan-card shadow-sm">
+            <small class="text-muted d-block fw-bold" style="font-size:9px">PILIHAN ${i+1}</small>
+            <b class="d-block text-truncate text-dark" style="font-size:12px;" title="${p.jur || '-'}">${p.jur || '-'}</b>
+            <div class="mt-2" style="font-size:11px">PG Target: ${p.pg}</div>
+            <div class="fw-bold ${isAman ? 'text-success':'text-danger'}" style="font-size:11px">Gap: ${isAman ? '+'+gap : gap}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    filteredPTNResult = masterPTNData.map(ptn => {
+      const selisih = rerataSesi - ptn.pg;
+      let status = selisih >= 50 ? 'AMAN' : (selisih >= 0 ? 'CUKUP' : 'KURANG');
+      return { ...ptn, status: status };
+    }).sort((a, b) => {
+      const rank = { 'AMAN': 1, 'CUKUP': 2, 'KURANG': 3 };
+      return rank[a.status] - rank[b.status];
+    });
+
+    document.getElementById('searchPTN').value = '';
+    document.getElementById('filterUniversitas').value = '';
+    
+    renderRasionalisasiList(filteredPTNResult);
+  }
+
+  function renderRasionalisasiList(arr) {
+    const container = document.getElementById('rasioContent');
+    if(arr.length === 0) {
+      container.innerHTML = '<div class="text-center p-4 text-muted small">Program studi tidak ditemukan.</div>';
+      return;
+    }
+    
+    container.innerHTML = arr.map(p => {
+      let boxTintClass = '';
+      if(p.status === 'AMAN') boxTintClass = 'rgba(46, 125, 50, 0.04)';
+      else if(p.status === 'CUKUP') boxTintClass = 'rgba(249, 168, 37, 0.04)';
+      else boxTintClass = 'rgba(198, 40, 40, 0.04)';
+
+      return `
+        <div class="py-3 px-2 mb-2 rounded-3 border-bottom d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2" style="background: ${boxTintClass}">
+          <div style="width: 100%; max-width: 100%;">
+            <h6 class="fw-bold mb-1 text-dark" style="font-size:14px; line-height: 1.4;">${p.prodi}</h6>
+            <div class="text-muted d-flex flex-wrap gap-x-2 row-gap-1" style="font-size:11px;">
+              <span class="me-2">🏫 ${p.univ}</span>
+              <span class="me-2">📊 Kuota: <b>${p.kuota}</b></span>
+              <span>🎯 Keketatan: <b>${p.keketatan}</b></span>
+            </div>
+          </div>
+          <div class="text-start text-sm-end mt-1 mt-sm-0 flex-shrink-0">
+            <span class="badge-status ${p.status} text-nowrap" style="padding: 5px 12px; font-size: 10px;">
+              ${p.status === 'AMAN' ? '👍 PELUANG TINGGI' : (p.status === 'CUKUP' ? '⚡ PELUANG CUKUP' : '⚠️ PELUANG RENDAH')}
+            </span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+  
+  function filterPTN() {
+    const selectedUniv = document.getElementById('filterUniversitas').value;
+    const searchKey = document.getElementById('searchPTN').value.toLowerCase();
+
+    const filtered = filteredPTNResult.filter(p => {
+      const matchUniv = selectedUniv === "" || p.univ === selectedUniv;
+      const matchKey = p.prodi.toLowerCase().includes(searchKey) || p.univ.toLowerCase().includes(searchKey);
+      return matchUniv && matchKey;
+    });
+
+    renderRasionalisasiList(filtered);
+  }
+</script>
+</body>
+</html>
