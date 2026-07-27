@@ -344,7 +344,7 @@
     if(scores.length >= 2) {
       const firstScore = scores[0];
       const lastScore = scores[scores.length - 1];
-      const deltaTotal = (lastScore - firstScore).toFixed(1);
+      const deltaTotal = (lastScore - firstScore).toFixed(2);
       
       if(deltaTotal > 0) {
         recHtml += `<div class="alert alert-success p-2 mb-2" style="font-size:11px">📈 <b>Tren Makro Positif:</b> Nilai akumulatif tumbuh <b>+${deltaTotal}</b> poin dari TO awal. Ritme belajar sudah benar!</div>`;
@@ -367,7 +367,7 @@
     Object.entries(subtesAggregator).forEach(([mapel, daftarNilai]) => {
       let rataMapel = daftarNilai.reduce((a,b)=>a+b, 0) / daftarNilai.length;
       if(rataMapel < 520) {
-        mapelKritis.push({name: mapel, avg: rataMapel.toFixed(1)});
+        mapelKritis.push({name: mapel, avg: rataMapel.toFixed(2)});
       }
     });
 
@@ -398,11 +398,11 @@
     Object.entries(uniqueTargets).forEach(([jurusan, pg]) => {
       let gap = rerataTerakhir - pg;
       if (gap >= 0) {
-        zonaAman.push({ nama: jurusan, gap: gap.toFixed(1) });
+        zonaAman.push({ nama: jurusan, gap: gap.toFixed(2) });
       } else if (gap < 0 && gap >= -50) {
-        zonaKejar.push({ nama: jurusan, gap: Math.abs(gap).toFixed(1), pg: pg });
+        zonaKejar.push({ nama: jurusan, gap: Math.abs(gap).toFixed(2), pg: pg.toFixed(2) });
       } else {
-        zonaBerat.push({ nama: jurusan, gap: Math.abs(gap).toFixed(1), pg: pg });
+        zonaBerat.push({ nama: jurusan, gap: Math.abs(gap).toFixed(2), pg: pg.toFixed(2) });
       }
     });
 
@@ -473,7 +473,7 @@
     }
 
     document.getElementById('det-pilihan').innerHTML = sesi.pilihan.map((p, i) => {
-      const gap = (rerataSesi - parseFloat(p.pg)).toFixed(1);
+      const gap = (rerataSesi - parseFloat(p.pg)).toFixed(2);
       const isAman = gap >= 0;
       return `
         <div class="col-6">
